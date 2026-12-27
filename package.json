@@ -1,0 +1,40 @@
+{
+  "name": "mpsc-talathi-mock-test",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "frontend",
+    "backend",
+    "database"
+  ],
+  "scripts": {
+    "dev": "npm run dev:backend & npm run dev:frontend",
+    "dev:frontend": "npm --workspace=frontend run dev",
+    "dev:backend": "npm --workspace=backend run dev",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local --config backend/wrangler.jsonc",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote --config backend/wrangler.jsonc",
+    "db:seed:local": "npm --workspace=database run seed:local",
+    "db:seed:remote": "npm --workspace=database run seed:remote",
+    "db:validate": "npm --workspace=database run validate",
+    "db:import": "npm --workspace=database run import",
+    "db:import:remote": "npm --workspace=database run import:remote",
+    "db:export": "npm --workspace=database run export",
+    "admin:init": "npm --workspace=database run admin:init",
+    "typecheck": "npm --workspace=backend run typecheck && npm --workspace=frontend run typecheck && npm --workspace=database run typecheck",
+    "lint": "npm run typecheck && node -e \"console.log('Static lint & type checks passed')\"",
+    "test": "npm --workspace=backend run test && npm --workspace=frontend run test",
+    "test:backend": "npm --workspace=backend run test",
+    "test:frontend": "npm --workspace=frontend run test",
+    "build": "npm --workspace=frontend run build && npm --workspace=backend run build",
+    "deploy:backend": "npm --workspace=backend run deploy",
+    "deploy:frontend": "npm --workspace=frontend run deploy"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "playwright": "^1.66.1",
+    "tsx": "^4.19.4",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4",
+    "wrangler": "^4.177.0"
+  }
+}

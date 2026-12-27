@@ -1,0 +1,8 @@
+{
+  "name": "mpsc-talathi-mock-test",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-06-01",
+  "vars": {
+    "API_ORIGIN": "https://mpsc-talathi-mock-test-api.YOUR-SUBDOMAIN.workers.dev"
+  }
+}
