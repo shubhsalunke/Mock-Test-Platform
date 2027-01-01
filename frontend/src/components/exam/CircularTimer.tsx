@@ -3,16 +3,18 @@ export function CircularTimer({
   totalSeconds,
   warningOrange = 10,
   warningRed = 5,
+  unitLabel = "sec",
 }: {
   remainingSeconds: number;
   totalSeconds: number;
   warningOrange?: number;
   warningRed?: number;
+  unitLabel?: string;
 }) {
   const safeTotal = Math.max(1, totalSeconds);
   const clamped = Math.max(0, Math.min(safeTotal, remainingSeconds));
   const ratio = clamped / safeTotal;
-  const radius = 32;
+  const radius = 26;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - ratio);
 
@@ -20,50 +22,48 @@ export function CircularTimer({
   const isOrange = !isRed && clamped <= warningOrange;
 
   const strokeColor = isRed
-    ? "stroke-rose-500"
+    ? "stroke-rose-600 dark:stroke-rose-400"
     : isOrange
-      ? "stroke-amber-500"
-      : "stroke-emerald-500";
+      ? "stroke-[#F59E0B]"
+      : "stroke-[#4F46E5] dark:stroke-indigo-400";
   const textColor = isRed
     ? "text-rose-600 dark:text-rose-400"
     : isOrange
-      ? "text-amber-600 dark:text-amber-400"
-      : "text-emerald-600 dark:text-emerald-400";
+      ? "text-[#B45309] dark:text-[#F59E0B]"
+      : "text-[#0F172A] dark:text-white";
 
   return (
     <div
-      className={`relative flex items-center justify-center w-20 h-20 shrink-0 ${
-        isRed && clamped > 0 ? "timer-critical" : ""
-      }`}
-      aria-label={`उरलेला वेळ ${Math.ceil(clamped)} सेकंद`}
+      className="relative flex items-center justify-center w-16 h-16 shrink-0"
+      aria-label={`${Math.ceil(clamped)} ${unitLabel} remaining`}
     >
-      <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+      <svg className="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
         <circle
-          cx="40"
-          cy="40"
+          cx="32"
+          cy="32"
           r={radius}
           fill="none"
-          strokeWidth="6"
+          strokeWidth="5"
           className="stroke-slate-200 dark:stroke-slate-700"
         />
         <circle
-          cx="40"
-          cy="40"
+          cx="32"
+          cy="32"
           r={radius}
           fill="none"
-          strokeWidth="6"
+          strokeWidth="5"
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={dashOffset}
-          className={`${strokeColor} transition-[stroke-dashoffset] duration-150 ease-linear`}
+          className={strokeColor}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-        <span className={`text-xl font-bold tabular-nums ${textColor}`}>
+        <span className={`text-lg font-bold tabular-nums ${textColor}`}>
           {Math.ceil(clamped)}
         </span>
-        <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
-          सेकंद
+        <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+          {unitLabel}
         </span>
       </div>
     </div>

@@ -7,9 +7,10 @@ import {
   Clock,
   AlertCircle,
   CheckCircle2,
+  BookOpen,
 } from "lucide-react";
 import { apiRequest, ApiError } from "../../services/api";
-import { Card, ConfirmModal, ErrorBanner, Spinner } from "../../components/common/UI";
+import { ConfirmModal, ErrorBanner, Spinner } from "../../components/common/UI";
 import {
   FORMAT_LABELS_EN,
   FORMAT_LABELS_MR,
@@ -28,6 +29,9 @@ interface ShortageDetails {
   byFormat: Array<{ format: string; required: number; available: number; deficit: number }>;
   canReuseAttempted: boolean;
 }
+
+const FOCUS_RING =
+  "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-1 focus-visible:ring-offset-white dark:focus-visible:ring-indigo-400 dark:focus-visible:ring-offset-[#0F172A]";
 
 export function StartExamPage({
   defaultMode,
@@ -127,45 +131,63 @@ export function StartExamPage({
   const title = isRefresh
     ? t("नवीन प्रश्न · Refresh Questions", "Refresh Questions")
     : defaultMode === "strict"
-      ? t("Live Mock Test · प्रत्यक्ष परीक्षा", "Live Mock Test")
+      ? t("मॉक टेस्ट · Live Mock Test", "Live Mock Test")
       : t("सराव परीक्षा · Practice Mode", "Practice Mode");
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">{title}</h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          {isRefresh
-            ? t(
-                "प्रश्नसंचातील न सोडवलेले नवीन 90 प्रश्न निवडून विषय व प्रकारानुसार संतुलित परीक्षा सुरू होते.",
-                "Starts a balanced 90-question exam using unattempted questions matching subject and format quotas.",
-              )
-            : defaultMode === "strict"
-              ? t(
-                  "खऱ्या परीक्षेप्रमाणे — थांबण्याची सुविधा नाही, उत्तरे शेवटीच दिसतील.",
-                  "Simulates a real exam — no pause, answers are shown only at the end.",
-                )
-              : t(
-                  "थांबवा/पुन्हा सुरू करा आणि प्रत्येक प्रश्नानंतर त्वरित मराठी स्पष्टीकरण पहा.",
-                  "Pause/resume anytime and view instant explanations after each question.",
-                )}
-        </p>
-      </div>
+    <div className="max-w-3xl mx-auto space-y-5">
+      {/* Compact Header Banner */}
+      <section className="sk-hero px-5 py-4 sm:px-6 sm:py-5 text-white">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
+              {title}
+            </h1>
+            <p className="mt-1 text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl">
+              {isRefresh
+                ? t(
+                    "प्रश्नसंचातील न सोडवलेले नवीन 90 प्रश्न निवडून विषय व प्रकारानुसार संतुलित परीक्षा सुरू होते.",
+                    "Generates a balanced 90-question test using unattempted questions matching subject and format quotas.",
+                  )
+                : defaultMode === "strict"
+                  ? t(
+                      "खऱ्या परीक्षेप्रमाणे — थांबण्याची सुविधा नाही, उत्तरे शेवटीच दिसतील.",
+                      "Real exam conditions — no pause, answers stay hidden until you finish.",
+                    )
+                  : t(
+                      "थांबवा/पुन्हा सुरू करा आणि प्रत्येक प्रश्नानंतर त्वरित मराठी स्पष्टीकरण पहा.",
+                      "Pause/resume anytime and view instant explanations after every question.",
+                    )}
+            </p>
+          </div>
+          <span className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+            {isRefresh ? (
+              <RefreshCw className="w-5 h-5 text-[#F59E0B]" />
+            ) : defaultMode === "strict" ? (
+              <ShieldCheck className="w-5 h-5 text-[#F59E0B]" />
+            ) : (
+              <BookOpen className="w-5 h-5 text-indigo-300" />
+            )}
+          </span>
+        </div>
+      </section>
 
       {error && <ErrorBanner message={error} />}
 
       {shortage && (
-        <Card className="p-5 border-amber-300 dark:border-amber-700 bg-amber-50/70 dark:bg-amber-950/30 space-y-4">
-          <div className="flex items-start gap-2.5">
-            <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+        <div className="sk-surface p-5 border-[#F59E0B]/40 bg-amber-50/80 dark:bg-amber-950/25 space-y-4">
+          <div className="flex items-start gap-3">
+            <span className="w-9 h-9 rounded-xl bg-[#F59E0B]/20 text-[#B45309] dark:text-[#F59E0B] flex items-center justify-center shrink-0">
+              <AlertCircle className="w-5 h-5" />
+            </span>
             <div>
-              <h3 className="font-bold text-sm text-amber-900 dark:text-amber-200">
+              <h3 className="font-bold text-sm text-[#0F172A] dark:text-amber-200">
                 {t(
                   `नवीन न सोडवलेले प्रश्न अपुरे आहेत (${shortage.totalSelectable} / ${shortage.totalRequired})`,
                   `Insufficient unattempted questions (${shortage.totalSelectable} / ${shortage.totalRequired})`,
                 )}
               </h3>
-              <p className="text-xs text-amber-800 dark:text-amber-300 mt-1">
+              <p className="text-xs text-amber-900/80 dark:text-amber-300/90 mt-1">
                 {t(
                   "प्रश्न वितरण कोणत्याही परिस्थितीत परस्पर बदलले जाणार नाही. खालील श्रेणींत तूट आहे:",
                   "Question distribution quotas are never altered automatically. Deficits below:",
@@ -176,20 +198,20 @@ export function StartExamPage({
 
           <div className="grid sm:grid-cols-2 gap-3 text-xs">
             {shortage.bySubject.length > 0 && (
-              <div className="rounded-xl bg-white dark:bg-slate-900 p-3 border border-amber-200 dark:border-amber-800">
-                <p className="font-semibold mb-1.5">{t("विषयानुसार तूट:", "Subject Deficit:")}</p>
+              <div className="rounded-xl bg-white dark:bg-[#0F172A] p-3 border border-amber-200 dark:border-amber-800/60 space-y-1">
+                <p className="font-semibold text-[#0F172A] dark:text-white">{t("विषयानुसार तूट:", "Subject Deficit:")}</p>
                 {shortage.bySubject.map((s) => (
-                  <p key={s.subject}>
+                  <p key={s.subject} className="text-slate-600 dark:text-slate-300 tabular-nums">
                     {isEnglish ? SUBJECT_LABELS_EN[s.subject] ?? s.subject : SUBJECT_LABELS_MR[s.subject] ?? s.subject}: {s.available}/{s.required} ({t("कमतरता", "short")} {s.deficit})
                   </p>
                 ))}
               </div>
             )}
             {shortage.byFormat.length > 0 && (
-              <div className="rounded-xl bg-white dark:bg-slate-900 p-3 border border-amber-200 dark:border-amber-800">
-                <p className="font-semibold mb-1.5">{t("प्रश्नप्रकारानुसार तूट:", "Format Deficit:")}</p>
+              <div className="rounded-xl bg-white dark:bg-[#0F172A] p-3 border border-amber-200 dark:border-amber-800/60 space-y-1">
+                <p className="font-semibold text-[#0F172A] dark:text-white">{t("प्रश्नप्रकारानुसार तूट:", "Format Deficit:")}</p>
                 {shortage.byFormat.map((f) => (
-                  <p key={f.format}>
+                  <p key={f.format} className="text-slate-600 dark:text-slate-300 tabular-nums">
                     {isEnglish ? FORMAT_LABELS_EN[f.format] ?? f.format : FORMAT_LABELS_MR[f.format] ?? f.format}: {f.available}/{f.required} ({t("कमतरता", "short")} {f.deficit})
                   </p>
                 ))}
@@ -204,68 +226,96 @@ export function StartExamPage({
                 setPendingReuse(true);
                 void launch({ allowReuseAttempted: true, confirmReplaceActive: true });
               }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold"
+              className={`h-10 px-4 rounded-xl bg-[#F59E0B] hover:bg-amber-400 text-[#0F172A] text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors ${FOCUS_RING}`}
             >
-              <RefreshCw className="w-4 h-4" />
+              <RefreshCw className="w-4 h-4 shrink-0" />
               {t(
                 "पूर्वी सोडवलेल्या प्रश्नांचा पुन्हा वापर करून परीक्षा सुरू करा",
                 "Start exam by reusing previously attempted questions",
               )}
             </button>
           )}
-        </Card>
+        </div>
       )}
 
-      <Card className="p-6 space-y-5">
+      {/* Setup Card */}
+      <div className="sk-surface p-5 sm:p-6 space-y-5">
         <div>
-          <label className="block text-sm font-semibold mb-2">{t("परीक्षा निवडा", "Select Exam")}</label>
+          <label
+            htmlFor="exam-select"
+            className="block text-sm font-semibold text-[#0F172A] dark:text-white mb-2"
+          >
+            {t("परीक्षा निवडा · Select Exam", "Select Exam")}
+          </label>
           <select
+            id="exam-select"
             value={selectedExamId ?? ""}
             onChange={(e) => setSelectedExamId(Number(e.target.value))}
-            className="w-full h-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-sm"
+            className={`w-full h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A] text-[#0F172A] dark:text-white px-3.5 text-sm ${FOCUS_RING}`}
           >
-            {exams.map((exam) => (
-              <option key={exam.id} value={exam.id}>
-                {isEnglish ? exam.title_en : exam.title_mr} ({exam.total_questions} {t("प्रश्न", "Questions")})
-              </option>
-            ))}
+            {exams.map((exam) => {
+              const titleText = isEnglish ? exam.title_en : exam.title_mr;
+              const hasCount = titleText.includes(String(exam.total_questions));
+              return (
+                <option key={exam.id} value={exam.id}>
+                  {hasCount ? titleText : `${titleText} (${exam.total_questions} ${t("प्रश्न", "Questions")})`}
+                </option>
+              );
+            })}
           </select>
         </div>
 
         <div>
-          <label className="block text-sm font-semibold mb-2">{t("परीक्षा मोड निवडा", "Select Mode")}</label>
+          <p className="text-sm font-semibold text-[#0F172A] dark:text-white mb-2">
+            {t("परीक्षा मोड निवडा · Select Mode", "Select Mode")}
+          </p>
           <div className="grid sm:grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => setMode("practice")}
-              className={`text-left rounded-xl p-4 border-2 transition-colors ${
+              className={`text-left rounded-2xl p-4 border-2 transition-colors ${FOCUS_RING} ${
                 mode === "practice"
-                  ? "border-indigo-600 bg-indigo-50/60 dark:bg-indigo-950/40"
-                  : "border-slate-200 dark:border-slate-800"
+                  ? "border-[#4F46E5] bg-[#4F46E5]/[0.06] dark:bg-[#4F46E5]/15"
+                  : "border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600"
               }`}
             >
-              <p className="font-bold text-sm">{t("सराव मोड (Practice Mode)", "Practice Mode")}</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-bold text-sm text-[#0F172A] dark:text-white">
+                  {t("सराव मोड · Practice", "Practice Mode")}
+                </p>
+                {mode === "practice" && (
+                  <CheckCircle2 className="w-4 h-4 text-[#4F46E5] dark:text-indigo-400 shrink-0" />
+                )}
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
                 {t(
                   "Pause/Resume सुविधा, त्वरित उत्तर व मराठी स्पष्टीकरण.",
-                  "Pause/Resume support, instant answers & explanations.",
+                  "Pause/resume anytime, instant answers & explanations.",
                 )}
               </p>
             </button>
+
             <button
               type="button"
               onClick={() => setMode("strict")}
-              className={`text-left rounded-xl p-4 border-2 transition-colors ${
+              className={`text-left rounded-2xl p-4 border-2 transition-colors ${FOCUS_RING} ${
                 mode === "strict"
-                  ? "border-indigo-600 bg-indigo-50/60 dark:bg-indigo-950/40"
-                  : "border-slate-200 dark:border-slate-800"
+                  ? "border-[#4F46E5] bg-[#4F46E5]/[0.06] dark:bg-[#4F46E5]/15"
+                  : "border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600"
               }`}
             >
-              <p className="font-bold text-sm">{t("प्रत्यक्ष परीक्षा मोड (Strict Mode)", "Strict Exam Mode")}</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-bold text-sm text-[#0F172A] dark:text-white">
+                  {t("प्रत्यक्ष परीक्षा · Strict", "Strict Exam Mode")}
+                </p>
+                {mode === "strict" && (
+                  <CheckCircle2 className="w-4 h-4 text-[#4F46E5] dark:text-indigo-400 shrink-0" />
+                )}
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
                 {t(
                   "थांबण्याची सुविधा नाही, आपोआप पुढील प्रश्न, निकाल शेवटी.",
-                  "No pause, auto-advance to next question, results at end.",
+                  "No pause, auto-advance on selection, results at the end.",
                 )}
               </p>
             </button>
@@ -273,42 +323,66 @@ export function StartExamPage({
         </div>
 
         {selectedExam && (
-          <div className="rounded-xl bg-slate-50 dark:bg-slate-800/50 p-4 space-y-2 text-sm">
-            <div className="flex flex-wrap gap-4 text-xs font-medium text-slate-700 dark:text-slate-300">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                {t("एकूण प्रश्न", "Total Questions")}: {selectedExam.total_questions}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-blue-600" />
-                {t("वेळ", "Timer")}: {selectedExam.time_per_question_seconds} {t("सेकंद/प्रश्न", "sec/question")}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-indigo-600" />
-                {t("गुण", "Marks")}: +{selectedExam.positive_marks} / -{selectedExam.negative_marks}
-              </span>
+          <div className="rounded-2xl bg-slate-50 dark:bg-[#0F172A]/70 border border-slate-200/80 dark:border-slate-800 p-4 space-y-3">
+            <div className="grid grid-cols-3 gap-3 text-center">
+              <div>
+                <p className="text-lg font-bold tabular-nums text-[#0F172A] dark:text-white">
+                  {selectedExam.total_questions}
+                </p>
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  {t("प्रश्न · Questions", "Questions")}
+                </p>
+              </div>
+              <div className="border-x border-slate-200 dark:border-slate-800">
+                <p className="text-lg font-bold tabular-nums text-[#0F172A] dark:text-white">
+                  {selectedExam.time_per_question_seconds}s
+                </p>
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  {t("प्रति प्रश्न · / Q", "Per Question")}
+                </p>
+              </div>
+              <div>
+                <p className="text-base sm:text-lg font-bold tabular-nums text-[#0F172A] dark:text-white whitespace-nowrap">
+                  +{selectedExam.positive_marks} / -{selectedExam.negative_marks}
+                </p>
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  {t("गुण योजना · Marks", "Marking")}
+                </p>
+              </div>
             </div>
-            {!isEnglish && (
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+            {!isEnglish && selectedExam.description_mr && (
+              <p className="text-xs text-slate-600 dark:text-slate-400 pt-2 border-t border-slate-200/70 dark:border-slate-800 leading-relaxed">
                 {selectedExam.description_mr}
               </p>
             )}
+            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 pt-1">
+              <Clock className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
+              <span>
+                {t(
+                  "सर्व्हर-सत्यापित टायमर प्रत्येक प्रश्नासाठी लागू असतो.",
+                  "Server-verified timer runs independently for every question.",
+                )}
+              </span>
+            </div>
           </div>
         )}
 
         <button
+          type="button"
           disabled={busy || !selectedExam}
           onClick={() => void launch()}
-          className="w-full h-12 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-bold text-sm flex items-center justify-center gap-2"
+          className={`w-full h-12 rounded-xl bg-[#4F46E5] hover:bg-indigo-600 disabled:opacity-60 text-white font-semibold text-sm sm:text-base flex items-center justify-center gap-2 transition-colors ${FOCUS_RING}`}
         >
-          {isRefresh ? <RefreshCw className="w-4 h-4" /> : <PlayCircle className="w-4 h-4" />}
-          {busy
-            ? t("प्रश्न संच तयार होत आहे...", "Generating question set...")
-            : isRefresh
-              ? t("नवीन प्रश्नांसह परीक्षा सुरू करा", "Start Exam with New Questions")
-              : t("परीक्षा सुरू करा", "Start Exam")}
+          {isRefresh ? <RefreshCw className="w-4 h-4 shrink-0" /> : <PlayCircle className="w-5 h-5 shrink-0" />}
+          <span>
+            {busy
+              ? t("प्रश्न संच तयार होत आहे...", "Generating question set...")
+              : isRefresh
+                ? t("नवीन प्रश्नांसह परीक्षा सुरू करा", "Start Exam with New Questions")
+                : t("मॉक टेस्ट सुरू करा · Start Mock Test", "Start Mock Test")}
+          </span>
         </button>
-      </Card>
+      </div>
 
       <ConfirmModal
         open={replaceModalOpen}
