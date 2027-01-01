@@ -63,11 +63,26 @@ export const FORMAT_LABELS_MR: Record<string, string> = {
   direct_mcq: "थेट बहुपर्यायी",
 };
 
+export const FORMAT_LABELS_EN: Record<string, string> = {
+  statement_based: "Statement-Based",
+  match_following: "Match the Following",
+  odd_one_out: "Odd One Out",
+  application_based: "Application-Based",
+  direct_mcq: "Direct MCQ",
+};
+
 export const DIFFICULTY_LABELS_MR: Record<string, string> = {
   easy: "सोपे",
   moderate: "मध्यम",
   difficult: "कठीण",
   advanced: "अतिशय कठीण",
+};
+
+export const DIFFICULTY_LABELS_EN: Record<string, string> = {
+  easy: "Easy",
+  moderate: "Moderate",
+  difficult: "Difficult",
+  advanced: "Advanced",
 };
 
 export const SUBJECT_LABELS_MR: Record<string, string> = {
@@ -79,3 +94,21 @@ export const SUBJECT_LABELS_MR: Record<string, string> = {
   "current-affairs": "चालू घडामोडी",
   "arithmetic-reasoning": "अंकगणित व बुद्धिमत्ता",
 };
+
+export const SUBJECT_LABELS_EN: Record<string, string> = {
+  history: "History",
+  geography: "Geography",
+  economics: "Economics",
+  science: "General Science",
+  constitution: "Indian Constitution",
+  "current-affairs": "Current Affairs",
+  "arithmetic-reasoning": "Arithmetic & Reasoning",
+};
+
+export function classifyPerformanceEn(percentage: number): string {
+  if (percentage >= 90) return "Excellent";
+  if (percentage >= 75) return "Very Good";
+  if (percentage >= 60) return "Good";
+  if (percentage >= 40) return "Needs More Practice";
+  return "Needs Foundational Study";
+}

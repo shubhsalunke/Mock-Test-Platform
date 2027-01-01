@@ -16,7 +16,9 @@ import {
 } from "lucide-react";
 import { apiRequest, ApiError } from "../../services/api";
 import { useTheme } from "../../context/ThemeContext";
+import { useLanguage } from "../../context/LanguageContext";
 import { useToast } from "../../context/ToastContext";
+import { LanguageToggle } from "../../components/common/LanguageToggle";
 import { useOnlineStatus } from "../../hooks/useOnlineStatus";
 import { CircularTimer } from "../../components/exam/CircularTimer";
 import {
@@ -34,6 +36,7 @@ export function LiveExamPage() {
   const { attemptId } = useParams<{ attemptId: string }>();
   const navigate = useNavigate();
   const { soundEnabled, toggleSound } = useTheme();
+  const { t } = useLanguage();
   const { showToast } = useToast();
   const online = useOnlineStatus();
 
@@ -374,16 +377,17 @@ export function LiveExamPage() {
                 {attempt.examTitleMr}
               </p>
               <Badge tone={isPractice ? "blue" : "rose"}>
-                {isPractice ? "सराव मोड" : "प्रत्यक्ष परीक्षा"}
+                {isPractice ? t("सराव मोड", "Practice") : t("प्रत्यक्ष परीक्षा", "Strict Exam")}
               </Badge>
             </div>
             <div className="mt-1 flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
-              <span>प्रश्न {attempt.current_question_order} / {attempt.total_questions}</span>
+              <span>{t("प्रश्न", "Q")} {attempt.current_question_order} / {attempt.total_questions}</span>
               <span>+{attempt.positiveMarks} / -{attempt.negativeMarks}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
+            <LanguageToggle compact />
             <button
               onClick={toggleSound}
               className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
@@ -408,7 +412,7 @@ export function LiveExamPage() {
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:border-amber-700 dark:text-amber-300 text-xs font-semibold"
               >
                 <Pause className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">परीक्षा थांबवा</span>
+                <span className="hidden sm:inline">{t("परीक्षा थांबवा", "Pause")}</span>
               </button>
             )}
 
@@ -417,7 +421,7 @@ export function LiveExamPage() {
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold"
             >
               <Flag className="w-3.5 h-3.5" />
-              समाप्त करा
+              {t("समाप्त करा", "Finish")}
             </button>
           </div>
         </div>
@@ -438,16 +442,16 @@ export function LiveExamPage() {
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
             {isPractice ? (
               <>
-                <Badge tone="indigo">गुण: {counters.liveScore ?? 0}</Badge>
-                <Badge tone="emerald">बरोबर: {counters.correct ?? 0}</Badge>
-                <Badge tone="rose">चूक: {counters.incorrect ?? 0}</Badge>
-                <Badge tone="amber">वगळलेले: {counters.skipped}</Badge>
+                <Badge tone="indigo">{t("गुण", "Score")}: {counters.liveScore ?? 0}</Badge>
+                <Badge tone="emerald">{t("बरोबर", "Correct")}: {counters.correct ?? 0}</Badge>
+                <Badge tone="rose">{t("चूक", "Wrong")}: {counters.incorrect ?? 0}</Badge>
+                <Badge tone="amber">{t("वगळलेले", "Skipped")}: {counters.skipped}</Badge>
               </>
             ) : (
               <>
-                <Badge tone="blue">उत्तर दिलेले: {counters.answered}</Badge>
-                <Badge tone="amber">वगळलेले: {counters.skipped}</Badge>
-                <Badge tone="slate">उर्वरित: {counters.remaining}</Badge>
+                <Badge tone="blue">{t("उत्तर दिलेले", "Answered")}: {counters.answered}</Badge>
+                <Badge tone="amber">{t("वगळलेले", "Skipped")}: {counters.skipped}</Badge>
+                <Badge tone="slate">{t("उर्वरित", "Remaining")}: {counters.remaining}</Badge>
               </>
             )}
           </div>
@@ -623,8 +627,8 @@ export function LiveExamPage() {
               <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800">
                 <span className="text-xs text-slate-500 dark:text-slate-400">
                   {isPractice
-                    ? "पुढील प्रश्नावर जाण्यासाठी उजवीकडील बटण दाबा."
-                    : "उत्तर निवडताच आपोआप पुढील प्रश्न उघडेल."}
+                    ? t("पुढील प्रश्नावर जाण्यासाठी उजवीकडील बटण दाबा.", "Click the button on the right for the next question.")
+                    : t("उत्तर निवडताच आपोआप पुढील प्रश्न उघडेल.", "Auto-advances immediately after selecting an option.")}
                 </span>
                 <button
                   type="button"
@@ -632,7 +636,9 @@ export function LiveExamPage() {
                   onClick={handleNext}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-sm font-bold"
                 >
-                  {isLastQuestion ? "परीक्षा पूर्ण करा व निकाल पहा" : "पुढील प्रश्न"}
+                  {isLastQuestion
+                    ? t("परीक्षा पूर्ण करा व निकाल पहा", "Finish & View Result")
+                    : t("पुढील प्रश्न", "Next Question")}
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -667,10 +673,13 @@ export function LiveExamPage() {
 
       <ConfirmModal
         open={showFinishModal}
-        title="परीक्षा पूर्ण करायची का?"
-        message="परीक्षा समाप्त केल्यानंतर उर्वरित सर्व अनुत्तरित प्रश्न 'वगळलेले' म्हणून नोंदवले जातील आणि अंतिम निकाल तयार होईल."
-        confirmLabel="होय, निकाल तयार करा"
-        cancelLabel="परीक्षा सुरू ठेवा"
+        title={t("परीक्षा पूर्ण करायची का?", "Finish Exam?")}
+        message={t(
+          "परीक्षा समाप्त केल्यानंतर उर्वरित सर्व अनुत्तरित प्रश्न 'वगळलेले' म्हणून नोंदवले जातील आणि अंतिम निकाल तयार होईल.",
+          "Remaining unanswered questions will be marked as skipped and your final result will be generated.",
+        )}
+        confirmLabel={t("होय, निकाल तयार करा", "Yes, Finish & Score")}
+        cancelLabel={t("परीक्षा सुरू ठेवा", "Continue Exam")}
         tone="rose"
         busy={submitting}
         onConfirm={handleFinish}

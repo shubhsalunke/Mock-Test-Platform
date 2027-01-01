@@ -36,18 +36,18 @@ export function AuthLayout({
         />
 
         {/* Brand */}
-        <Link to="/home" className="relative z-10 flex items-center gap-3 w-fit group">
+        <Link to="/home" className="relative z-10 flex items-center gap-3 w-fit group max-w-lg">
           <img
             src="/icons/logo.jpg"
-            alt="SIES Logo"
-            className="w-12 h-12 rounded-full object-cover bg-white shadow-lg ring-2 ring-white/30"
+            alt="SaravKatta Logo"
+            className="w-12 h-12 rounded-full object-cover bg-white shadow-lg ring-2 ring-white/30 shrink-0"
           />
-          <div>
+          <div className="min-w-0">
             <p className="font-bold text-lg leading-tight tracking-tight">
-              MPSC &amp; Talathi Bharti
+              सरावकट्टा (SaravKatta)
             </p>
-            <p className="text-xs text-indigo-200/90">
-              सराव परीक्षा प्लॅटफॉर्म · Mock Test Portal
+            <p className="text-xs text-indigo-200/90 leading-snug mt-0.5">
+              रोजच्या प्रश्नपत्रिका, सराव चाचण्या आणि अभ्यासाचे हक्काचे ठिकाण.
             </p>
           </div>
         </Link>
@@ -113,11 +113,11 @@ export function AuthLayout({
           <Link to="/home" className="flex items-center gap-2.5 lg:invisible">
             <img
               src="/icons/logo.jpg"
-              alt="SIES Logo"
-              className="w-9 h-9 rounded-full object-cover bg-white shadow-sm ring-1 ring-slate-200 dark:ring-slate-700"
+              alt="SaravKatta Logo"
+              className="w-9 h-9 rounded-full object-cover bg-white shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 shrink-0"
             />
             <span className="font-bold text-slate-900 dark:text-white text-sm">
-              MPSC &amp; Talathi Bharti
+              सरावकट्टा (SaravKatta)
             </span>
           </Link>
           <div className="flex items-center gap-2">

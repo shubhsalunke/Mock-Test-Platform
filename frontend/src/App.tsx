@@ -1,6 +1,7 @@
 import { Suspense, lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { LanguageProvider } from "./context/LanguageContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { ToastProvider } from "./context/ToastContext";
 import { ProtectedRoute } from "./routes/ProtectedRoute";
@@ -113,7 +114,8 @@ export function App() {
     <ThemeProvider>
       <ToastProvider>
         <AuthProvider>
-          <BrowserRouter>
+          <LanguageProvider>
+            <BrowserRouter>
             <Suspense
               fallback={
                 <div className="min-h-screen flex items-center justify-center">
@@ -242,6 +244,7 @@ export function App() {
               </Routes>
             </Suspense>
           </BrowserRouter>
+          </LanguageProvider>
         </AuthProvider>
       </ToastProvider>
     </ThemeProvider>

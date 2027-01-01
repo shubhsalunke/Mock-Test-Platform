@@ -14,7 +14,8 @@ import {
 } from "lucide-react";
 import { apiRequest } from "../../services/api";
 import { Badge, Card, ErrorBanner, Spinner } from "../../components/common/UI";
-import { formatDateMr } from "../../utils/format";
+import { formatDateEn, formatDateMr } from "../../utils/format";
+import { useLanguage } from "../../context/LanguageContext";
 import type { ExamItem, SubjectItem } from "../../types";
 
 interface DashboardData {
@@ -75,6 +76,7 @@ export function StudentDashboard() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const { t, isEnglish } = useLanguage();
 
   const load = async () => {
     setLoading(true);
@@ -82,7 +84,11 @@ export function StudentDashboard() {
     try {
       setData(await apiRequest<DashboardData>("/student/dashboard"));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "डॅशबोर्ड लोड करता आला नाही. (Failed to load dashboard.)");
+      setError(
+        e instanceof Error
+          ? e.message
+          : t("डॅशबोर्ड लोड करता आला नाही. (Failed to load dashboard.)", "Failed to load dashboard."),
+      );
     } finally {
       setLoading(false);
     }
@@ -92,8 +98,15 @@ export function StudentDashboard() {
     void load();
   }, []);
 
-  if (loading) return <Spinner label="लोड होत आहे... (Loading...)" />;
-  if (error || !data) return <ErrorBanner message={error || "डेटा उपलब्ध नाही. (No data.)"} onRetry={load} />;
+  if (loading) return <Spinner label={t("लोड होत आहे... (Loading...)", "Loading...")} />;
+  if (error || !data) {
+    return (
+      <ErrorBanner
+        message={error || t("डेटा उपलब्ध नाही. (No data.)", "No data available.")}
+        onRetry={load}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -101,10 +114,13 @@ export function StudentDashboard() {
       <div className="rounded-2xl bg-gradient-to-r from-blue-700 to-indigo-700 text-white p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-sm">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold">
-            आजच्या सराव परीक्षेसाठी तयार आहात?
+            {t("आजच्या सराव परीक्षेसाठी तयार आहात?", "Ready for today's mock test?")}
           </h1>
           <p className="mt-1 text-sm text-blue-100">
-            Ready for today&apos;s mock test? · 90 Questions · 25s / Q · +1 / -0.25 Marks
+            {t(
+              "Ready for today's mock test? · 90 Questions · 25s / Q · +1 / -0.25 Marks",
+              "90 Questions · 25s / Q · +1 / -0.25 Marks",
+            )}
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
@@ -114,7 +130,10 @@ export function StudentDashboard() {
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm"
             >
               <PlayCircle className="w-4 h-4" />
-              Resume Test · पुढे चालू ठेवा ({data.activeAttempt.currentQuestionOrder}/{data.activeAttempt.totalQuestions})
+              {t(
+                `Resume Test · पुढे चालू ठेवा (${data.activeAttempt.currentQuestionOrder}/${data.activeAttempt.totalQuestions})`,
+                `Resume Test (${data.activeAttempt.currentQuestionOrder}/${data.activeAttempt.totalQuestions})`,
+              )}
             </button>
           ) : (
             <Link
@@ -122,7 +141,7 @@ export function StudentDashboard() {
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-indigo-700 hover:bg-blue-50 font-bold text-sm"
             >
               <PlayCircle className="w-4 h-4" />
-              नवीन परीक्षा · Start Test
+              {t("नवीन परीक्षा · Start Test", "Start Test")}
             </Link>
           )}
           <Link
@@ -130,7 +149,7 @@ export function StudentDashboard() {
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm border border-white/25"
           >
             <RefreshCw className="w-4 h-4" />
-            नवीन प्रश्न · Refresh
+            {t("नवीन प्रश्न · Refresh", "Refresh Questions")}
           </Link>
         </div>
       </div>
@@ -139,28 +158,28 @@ export function StudentDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-5">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
-            <span>पूर्ण परीक्षा · Tests</span>
+            <span>{t("पूर्ण परीक्षा · Tests", "Completed Tests")}</span>
             <Award className="w-4 h-4 text-indigo-500" />
           </div>
           <p className="mt-2 text-2xl font-bold tabular-nums">{data.stats.completed_tests}</p>
         </Card>
         <Card className="p-5">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
-            <span>सरासरी · Avg Score</span>
+            <span>{t("सरासरी · Avg Score", "Avg Score")}</span>
             <TrendingUp className="w-4 h-4 text-blue-500" />
           </div>
           <p className="mt-2 text-2xl font-bold tabular-nums">{data.stats.avg_percentage}%</p>
         </Card>
         <Card className="p-5">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
-            <span>सर्वोच्च · Best Score</span>
+            <span>{t("सर्वोच्च · Best Score", "Best Score")}</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
           </div>
           <p className="mt-2 text-2xl font-bold tabular-nums">{data.stats.best_percentage}%</p>
         </Card>
         <Card className="p-5">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
-            <span>अचूकता · Accuracy</span>
+            <span>{t("अचूकता · Accuracy", "Accuracy")}</span>
             <Clock className="w-4 h-4 text-amber-500" />
           </div>
           <p className="mt-2 text-2xl font-bold tabular-nums">{data.stats.avg_accuracy}%</p>
@@ -172,9 +191,12 @@ export function StudentDashboard() {
         <Link to="/student/practice">
           <Card className="p-5 hover:border-indigo-400 dark:hover:border-indigo-600 transition-colors h-full">
             <BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-            <h3 className="mt-3 font-bold text-sm">सराव परीक्षा · Practice Mode</h3>
+            <h3 className="mt-3 font-bold text-sm">{t("सराव परीक्षा · Practice Mode", "Practice Mode")}</h3>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Pause/Resume, instant feedback &amp; Marathi explanations (त्वरित स्पष्टीकरण).
+              {t(
+                "Pause/Resume, instant feedback & Marathi explanations (त्वरित स्पष्टीकरण).",
+                "Pause/Resume, instant feedback & detailed explanations.",
+              )}
             </p>
           </Card>
         </Link>
@@ -182,10 +204,16 @@ export function StudentDashboard() {
           <Card className="p-5 hover:border-amber-400 dark:hover:border-amber-600 transition-colors h-full">
             <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             <h3 className="mt-3 font-bold text-sm">
-              चुकलेले प्रश्न · Mistakes ({data.stats.incorrect_questions_count})
+              {t(
+                `चुकलेले प्रश्न · Mistakes (${data.stats.incorrect_questions_count})`,
+                `Mistakes (${data.stats.incorrect_questions_count})`,
+              )}
             </h3>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Review &amp; practice incorrect questions (चुकीच्या प्रश्नांचा पुन्हा सराव).
+              {t(
+                "Review & practice incorrect questions (चुकीच्या प्रश्नांचा पुन्हा सराव).",
+                "Review & practice questions you answered incorrectly.",
+              )}
             </p>
           </Card>
         </Link>
@@ -193,10 +221,16 @@ export function StudentDashboard() {
           <Card className="p-5 hover:border-blue-400 dark:hover:border-blue-600 transition-colors h-full">
             <Bookmark className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             <h3 className="mt-3 font-bold text-sm">
-              जतन केलेले · Bookmarks ({data.stats.bookmarks_count})
+              {t(
+                `जतन केलेले · Bookmarks (${data.stats.bookmarks_count})`,
+                `Bookmarks (${data.stats.bookmarks_count})`,
+              )}
             </h3>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Saved questions for quick revision (उजळणीसाठी जतन प्रश्न).
+              {t(
+                "Saved questions for quick revision (उजळणीसाठी जतन प्रश्न).",
+                "Saved questions for quick revision.",
+              )}
             </p>
           </Card>
         </Link>
@@ -205,7 +239,7 @@ export function StudentDashboard() {
       {/* Available exams & Recent results */}
       <div className="grid lg:grid-cols-2 gap-6">
         <Card className="p-5">
-          <h2 className="font-bold text-base mb-4">उपलब्ध परीक्षा · Available Exams</h2>
+          <h2 className="font-bold text-base mb-4">{t("उपलब्ध परीक्षा · Available Exams", "Available Exams")}</h2>
           <div className="space-y-3">
             {data.availableExams.map((exam) => (
               <div
@@ -213,10 +247,12 @@ export function StudentDashboard() {
                 className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div>
-                  <p className="font-semibold text-sm">{exam.title_mr}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    {exam.title_en}
-                  </p>
+                  <p className="font-semibold text-sm">{isEnglish ? exam.title_en : exam.title_mr}</p>
+                  {!isEnglish && (
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      {exam.title_en}
+                    </p>
+                  )}
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                     {exam.total_questions} Qs · {exam.time_per_question_seconds}s/Q · +{exam.positive_marks} / -{exam.negative_marks}
                   </p>
@@ -227,7 +263,7 @@ export function StudentDashboard() {
                       to={`/student/practice?examId=${exam.id}`}
                       className="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 text-xs font-semibold hover:bg-indigo-100"
                     >
-                      सराव · Practice
+                      {t("सराव · Practice", "Practice")}
                     </Link>
                   )}
                   {exam.allow_strict_mode && (
@@ -246,17 +282,17 @@ export function StudentDashboard() {
 
         <Card className="p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-bold text-base">मागील निकाल · Recent Results</h2>
+            <h2 className="font-bold text-base">{t("मागील निकाल · Recent Results", "Recent Results")}</h2>
             <Link
               to="/student/history"
               className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 hover:underline"
             >
-              सर्व पहा · View All <ArrowRight className="w-3.5 h-3.5" />
+              {t("सर्व पहा · View All", "View All")} <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
           {data.recentResults.length === 0 ? (
             <p className="text-sm text-slate-500 dark:text-slate-400 py-8 text-center">
-              अजून एकही परीक्षा पूर्ण नाही. (No completed exams yet.)
+              {t("अजून एकही परीक्षा पूर्ण नाही. (No completed exams yet.)", "No completed exams yet.")}
             </p>
           ) : (
             <div className="space-y-2.5">
@@ -274,9 +310,12 @@ export function StudentDashboard() {
                   </div>
                   <div className="mt-1.5 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                     <span>
-                      Score / गुण: {r.final_score}/{r.max_marks} · {r.mode === "strict" ? "Strict / प्रत्यक्ष" : "Practice / सराव"}
+                      {t("Score / गुण", "Score")}: {r.final_score}/{r.max_marks} ·{" "}
+                      {r.mode === "strict"
+                        ? t("Strict / प्रत्यक्ष", "Strict")
+                        : t("Practice / सराव", "Practice")}
                     </span>
-                    <span>{formatDateMr(r.completed_at)}</span>
+                    <span>{isEnglish ? formatDateEn(r.completed_at) : formatDateMr(r.completed_at)}</span>
                   </div>
                 </Link>
               ))}
@@ -288,14 +327,20 @@ export function StudentDashboard() {
       {/* Subject Progress */}
       {data.subjectProgress.length > 0 && (
         <Card className="p-5">
-          <h2 className="font-bold text-base mb-4">विषयानुसार प्रगती · Subject Progress</h2>
+          <h2 className="font-bold text-base mb-4">{t("विषयानुसार प्रगती · Subject Progress", "Subject Progress")}</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {data.subjectProgress.map((sp) => (
               <div key={sp.slug} className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs font-medium gap-2">
                   <span className="truncate">
-                    {sp.nameMr}{" "}
-                    <span className="text-slate-400">({SUBJECT_EN[sp.slug] ?? sp.slug})</span>
+                    {isEnglish ? (
+                      SUBJECT_EN[sp.slug] ?? sp.slug
+                    ) : (
+                      <>
+                        {sp.nameMr}{" "}
+                        <span className="text-slate-400">({SUBJECT_EN[sp.slug] ?? sp.slug})</span>
+                      </>
+                    )}
                   </span>
                   <span className="tabular-nums text-indigo-600 dark:text-indigo-400 shrink-0">
                     {sp.accuracy}% accuracy

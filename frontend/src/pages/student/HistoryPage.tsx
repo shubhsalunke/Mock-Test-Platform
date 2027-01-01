@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../../services/api";
 import { Badge, Card, EmptyState, ErrorBanner, Pagination, Spinner } from "../../components/common/UI";
-import { formatDateMr, formatDuration } from "../../utils/format";
+import { formatDateEn, formatDateMr, formatDuration } from "../../utils/format";
+import { useLanguage } from "../../context/LanguageContext";
 import type { PaginationInfo } from "../../types";
 
 interface HistoryItem {
@@ -28,6 +29,7 @@ export function HistoryPage() {
   const [pagination, setPagination] = useState<PaginationInfo>({ page: 1, limit: 15, total: 0, totalPages: 1 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const { t, isEnglish } = useLanguage();
 
   const load = async (page = 1) => {
     setLoading(true);
@@ -39,7 +41,7 @@ export function HistoryPage() {
       setItems(data.items);
       setPagination(data.pagination);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "इतिहास लोड करता आला नाही.");
+      setError(e instanceof Error ? e.message : t("इतिहास लोड करता आला नाही.", "Failed to load history."));
     } finally {
       setLoading(false);
     }
@@ -52,9 +54,9 @@ export function HistoryPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">मागील परीक्षा · Exam History</h1>
+        <h1 className="text-2xl font-bold">{t("मागील परीक्षा · Exam History", "Exam History")}</h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          All completed practice and mock tests (पूर्ण केलेल्या सर्व परीक्षांचे निकाल).
+          {t("All completed practice and mock tests (पूर्ण केलेल्या सर्व परीक्षांचे निकाल).", "All completed practice and mock tests.")}
         </p>
       </div>
 
@@ -63,14 +65,14 @@ export function HistoryPage() {
         <Spinner />
       ) : items.length === 0 ? (
         <EmptyState
-          title="अजून कोणतीही परीक्षा पूर्ण केलेली नाही."
-          description="तुमची पहिली मॉक टेस्ट सुरू करून प्रगती तपासा."
+          title={t("अजून कोणतीही परीक्षा पूर्ण केलेली नाही.", "No completed exams yet.")}
+          description={t("तुमची पहिली मॉक टेस्ट सुरू करून प्रगती तपासा.", "Start your first mock test to track your progress.")}
           action={
             <Link
               to="/student/mock-test"
               className="inline-flex px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold"
             >
-              परीक्षा सुरू करा
+              {t("परीक्षा सुरू करा", "Start Exam")}
             </Link>
           }
         />
@@ -100,7 +102,7 @@ export function HistoryPage() {
                     <span className="text-rose-600">✗ {r.incorrect_count}</span> ·{" "}
                     <span className="text-amber-600">− {r.skipped_count}</span>
                   </span>
-                  <span className="text-slate-400">{formatDateMr(r.completed_at)}</span>
+                  <span className="text-slate-400">{isEnglish ? formatDateEn(r.completed_at) : formatDateMr(r.completed_at)}</span>
                 </div>
               </Link>
             ))}
@@ -111,14 +113,14 @@ export function HistoryPage() {
           <table className="w-full text-sm text-left">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">
-                <th className="py-2 pr-3">परीक्षा</th>
-                <th className="py-2 px-2">मोड</th>
-                <th className="py-2 px-2 text-center">बरोबर / चूक / वग.</th>
-                <th className="py-2 px-2 text-right">गुण</th>
-                <th className="py-2 px-2 text-right">टक्केवारी</th>
-                <th className="py-2 px-2 text-center">वेळ</th>
-                <th className="py-2 px-2">तारीख</th>
-                <th className="py-2 pl-2 text-right">कृती</th>
+                <th className="py-2 pr-3">{t("परीक्षा", "Exam")}</th>
+                <th className="py-2 px-2">{t("मोड", "Mode")}</th>
+                <th className="py-2 px-2 text-center">{t("बरोबर / चूक / वग.", "C / I / S")}</th>
+                <th className="py-2 px-2 text-right">{t("गुण", "Score")}</th>
+                <th className="py-2 px-2 text-right">{t("टक्केवारी", "Percentage")}</th>
+                <th className="py-2 px-2 text-center">{t("वेळ", "Time")}</th>
+                <th className="py-2 px-2">{t("तारीख", "Date")}</th>
+                <th className="py-2 pl-2 text-right">{t("कृती", "Action")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -127,7 +129,7 @@ export function HistoryPage() {
                   <td className="py-3 pr-3 font-medium">{r.exam_title_mr}</td>
                   <td className="py-3 px-2">
                     <Badge tone={r.mode === "strict" ? "rose" : "blue"}>
-                      {r.mode === "strict" ? "प्रत्यक्ष" : "सराव"}
+                      {r.mode === "strict" ? t("प्रत्यक्ष", "Strict") : t("सराव", "Practice")}
                     </Badge>
                   </td>
                   <td className="py-3 px-2 text-center text-xs tabular-nums">
@@ -147,14 +149,14 @@ export function HistoryPage() {
                     {formatDuration(r.active_time_ms)}
                   </td>
                   <td className="py-3 px-2 text-xs text-slate-500">
-                    {formatDateMr(r.completed_at)}
+                    {isEnglish ? formatDateEn(r.completed_at) : formatDateMr(r.completed_at)}
                   </td>
                   <td className="py-3 pl-2 text-right">
                     <Link
                       to={`/student/results/${r.attempt_id}`}
                       className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
                     >
-                      निकाल पहा
+                      {t("निकाल पहा", "View Result")}
                     </Link>
                   </td>
                 </tr>

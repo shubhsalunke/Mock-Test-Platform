@@ -18,32 +18,38 @@ import {
   Sun,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { useToast } from "../context/ToastContext";
+import { LanguageToggle } from "../components/common/LanguageToggle";
 
 const navItems = [
-  { to: "/student/dashboard", label: "मुख्यपृष्ठ · Dashboard", icon: Home },
-  { to: "/student/practice", label: "सराव परीक्षा · Practice", icon: BookOpen },
-  { to: "/student/mock-test", label: "Live Mock Test", icon: PlayCircle },
-  { to: "/student/refresh", label: "नवीन प्रश्न · Refresh", icon: RefreshCw },
-  { to: "/student/subjects", label: "विषयानुसार सराव · Subjects", icon: Layers },
-  { to: "/student/history", label: "मागील परीक्षा · History", icon: History },
-  { to: "/student/performance", label: "माझी प्रगती · Progress", icon: BarChart3 },
-  { to: "/student/incorrect", label: "चुकलेले प्रश्न · Mistakes", icon: AlertTriangle },
-  { to: "/student/bookmarks", label: "जतन केलेले · Bookmarks", icon: Bookmark },
-  { to: "/student/profile", label: "माझे प्रोफाइल · Profile", icon: UserCircle },
+  { to: "/student/dashboard", labelBi: "मुख्यपृष्ठ · Dashboard", labelEn: "Dashboard", icon: Home },
+  { to: "/student/practice", labelBi: "सराव परीक्षा · Practice", labelEn: "Practice", icon: BookOpen },
+  { to: "/student/mock-test", labelBi: "Live Mock Test", labelEn: "Live Mock Test", icon: PlayCircle },
+  { to: "/student/refresh", labelBi: "नवीन प्रश्न · Refresh", labelEn: "Refresh Questions", icon: RefreshCw },
+  { to: "/student/subjects", labelBi: "विषयानुसार सराव · Subjects", labelEn: "Subjects", icon: Layers },
+  { to: "/student/history", labelBi: "मागील परीक्षा · History", labelEn: "History", icon: History },
+  { to: "/student/performance", labelBi: "माझी प्रगती · Progress", labelEn: "Progress", icon: BarChart3 },
+  { to: "/student/incorrect", labelBi: "चुकलेले प्रश्न · Mistakes", labelEn: "Mistakes", icon: AlertTriangle },
+  { to: "/student/bookmarks", labelBi: "जतन केलेले · Bookmarks", labelEn: "Bookmarks", icon: Bookmark },
+  { to: "/student/profile", labelBi: "माझे प्रोफाइल · Profile", labelEn: "Profile", icon: UserCircle },
 ];
 
 export function StudentLayout({ children }: { children: ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { user, logout } = useAuth();
+  const { t } = useLanguage();
   const { theme, toggleTheme } = useTheme();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
     await logout();
-    showToast("तुम्ही यशस्वीरीत्या लॉगआउट झाला आहात.", "success");
+    showToast(
+      t("तुम्ही यशस्वीरीत्या लॉगआउट झाला आहात.", "You have been logged out successfully."),
+      "success",
+    );
     navigate("/login");
   };
 
@@ -57,16 +63,16 @@ export function StudentLayout({ children }: { children: ReactNode }) {
         />
         <div className="min-w-0">
           <p className="font-bold text-sm text-slate-900 dark:text-white truncate">
-            MPSC व तलाठी भरती
+            {t("MPSC व तलाठी भरती", "MPSC & Talathi Bharti")}
           </p>
           <p className="text-xs text-indigo-600 dark:text-indigo-400 font-medium">
-            विद्यार्थी पोर्टल · Student Portal
+            {t("विद्यार्थी पोर्टल · Student Portal", "Student Portal")}
           </p>
         </div>
       </div>
 
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-        {navItems.map(({ to, label, icon: Icon }) => (
+        {navItems.map(({ to, labelBi, labelEn, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
@@ -80,7 +86,7 @@ export function StudentLayout({ children }: { children: ReactNode }) {
             }
           >
             <Icon className="w-4 h-4 shrink-0" />
-            <span className="truncate">{label}</span>
+            <span className="truncate">{t(labelBi, labelEn)}</span>
           </NavLink>
         ))}
       </nav>
@@ -91,7 +97,7 @@ export function StudentLayout({ children }: { children: ReactNode }) {
           className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
         >
           <LogOut className="w-4 h-4" />
-          <span>लॉगआउट · Logout</span>
+          <span>{t("लॉगआउट · Logout", "Logout")}</span>
         </button>
       </div>
     </div>
@@ -137,7 +143,7 @@ export function StudentLayout({ children }: { children: ReactNode }) {
             </button>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
-                नमस्कार / Welcome, {user?.name}
+                {t(`नमस्कार / Welcome, ${user?.name}`, `Welcome, ${user?.name}`)}
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400 truncate hidden sm:block">
                 {user?.email}
@@ -145,10 +151,11 @@ export function StudentLayout({ children }: { children: ReactNode }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
+            <LanguageToggle />
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="h-9 w-9 inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40"
               aria-label="Toggle theme"
             >
               {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}

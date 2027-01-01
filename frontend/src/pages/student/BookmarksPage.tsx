@@ -4,6 +4,7 @@ import { Trash2, PlayCircle } from "lucide-react";
 import { apiRequest, ApiError } from "../../services/api";
 import { Badge, Card, ConfirmModal, EmptyState, ErrorBanner, Spinner } from "../../components/common/UI";
 import { useToast } from "../../context/ToastContext";
+import { useLanguage } from "../../context/LanguageContext";
 
 interface BookmarkItem {
   id: number;
@@ -23,13 +24,14 @@ export function BookmarksPage() {
   const [confirmReplace, setConfirmReplace] = useState(false);
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const { t } = useLanguage();
 
   const load = async () => {
     setLoading(true);
     try {
       setItems(await apiRequest<BookmarkItem[]>("/student/bookmarks"));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "जतन केलेले प्रश्न लोड करता आले नाहीत.");
+      setError(e instanceof Error ? e.message : t("जतन केलेले प्रश्न लोड करता आले नाहीत.", "Failed to load bookmarked questions."));
     } finally {
       setLoading(false);
     }
@@ -43,9 +45,9 @@ export function BookmarksPage() {
     try {
       await apiRequest(`/student/bookmarks/${id}`, { method: "DELETE" });
       setItems((prev) => prev.filter((x) => x.id !== id));
-      showToast("बुकमार्क काढला.", "info");
+      showToast(t("बुकमार्क काढला.", "Bookmark removed."), "info");
     } catch {
-      showToast("काढता आले नाही.", "error");
+      showToast(t("काढता आले नाही.", "Could not remove bookmark."), "error");
     }
   };
 
@@ -66,7 +68,7 @@ export function BookmarksPage() {
       if (err instanceof ApiError && err.code === "ACTIVE_ATTEMPT_EXISTS") {
         setConfirmReplace(true);
       } else {
-        showToast(err instanceof Error ? err.message : "सराव सुरू करता आला नाही.", "error");
+        showToast(err instanceof Error ? err.message : t("सराव सुरू करता आला नाही.", "Failed to start practice."), "error");
       }
     }
   };
@@ -77,9 +79,9 @@ export function BookmarksPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">जतन केलेले प्रश्न · Bookmarks</h1>
+          <h1 className="text-2xl font-bold">{t("जतन केलेले प्रश्न · Bookmarks", "Bookmarks")}</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Questions saved for revision (उजळणीसाठी बुकमार्क केलेले प्रश्न).
+            {t("Questions saved for revision (उजळणीसाठी बुकमार्क केलेले प्रश्न).", "Questions saved for quick revision.")}
           </p>
         </div>
         {items.length > 0 && (
@@ -88,7 +90,7 @@ export function BookmarksPage() {
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold"
           >
             <PlayCircle className="w-4 h-4" />
-            यांचा सराव करा ({items.length})
+            {t(`यांचा सराव करा (${items.length})`, `Practice Bookmarks (${items.length})`)}
           </button>
         )}
       </div>
@@ -96,8 +98,8 @@ export function BookmarksPage() {
       {error && <ErrorBanner message={error} onRetry={load} />}
       {items.length === 0 ? (
         <EmptyState
-          title="कोणतेही जतन केलेले प्रश्न नाहीत."
-          description="परीक्षा देताना किंवा उत्तरांच्या स्पष्टीकरणात बुकमार्क आयकॉन दाबा."
+          title={t("कोणतेही जतन केलेले प्रश्न नाहीत.", "No bookmarked questions yet.")}
+          description={t("परीक्षा देताना किंवा उत्तरांच्या स्पष्टीकरणात बुकमार्क आयकॉन दाबा.", "Click the bookmark icon during an exam or review to save questions.")}
         />
       ) : (
         <div className="space-y-4">
@@ -120,7 +122,7 @@ export function BookmarksPage() {
                 {b.question_text_mr}
               </p>
               <div className="text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800/50 p-3">
-                <p className="font-semibold">योग्य उत्तर: {b.correct_option}</p>
+                <p className="font-semibold">{t("योग्य उत्तर", "Correct Answer")}: {b.correct_option}</p>
                 <p className="mt-1">{b.explanation_mr}</p>
               </div>
             </Card>
@@ -130,8 +132,8 @@ export function BookmarksPage() {
 
       <ConfirmModal
         open={confirmReplace}
-        title="सुरू परीक्षा बदलायची का?"
-        message="तुमची एक परीक्षा सुरू आहे. जतन केलेल्या प्रश्नांचा सराव सुरू करायचा का?"
+        title={t("सुरू परीक्षा बदलायची का?", "Replace Active Exam?")}
+        message={t("तुमची एक परीक्षा सुरू आहे. जतन केलेल्या प्रश्नांचा सराव सुरू करायचा का?", "You have an exam in progress. Start bookmarked questions practice instead?")}
         tone="amber"
         onConfirm={() => void startPractice(true)}
         onCancel={() => setConfirmReplace(false)}

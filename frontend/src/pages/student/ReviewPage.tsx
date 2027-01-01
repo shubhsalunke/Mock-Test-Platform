@@ -4,6 +4,7 @@ import { ArrowLeft, Bookmark, CheckCircle2, XCircle } from "lucide-react";
 import { apiRequest } from "../../services/api";
 import { Badge, Card, EmptyState, ErrorBanner, Spinner } from "../../components/common/UI";
 import { useToast } from "../../context/ToastContext";
+import { useLanguage } from "../../context/LanguageContext";
 
 interface ReviewItem {
   questionId: number;
@@ -32,13 +33,14 @@ export function ReviewPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const { showToast } = useToast();
+  const { t } = useLanguage();
 
   useEffect(() => {
     if (!attemptId) return;
     setLoading(true);
     apiRequest<{ items: ReviewItem[] }>(`/tests/${attemptId}/review?filter=${filter}`)
       .then((d) => setItems(d.items))
-      .catch((e) => setError(e instanceof Error ? e.message : "पुनरावलोकन लोड करता आले नाही."))
+      .catch((e) => setError(e instanceof Error ? e.message : t("पुनरावलोकन लोड करता आले नाही.", "Failed to load review.")))
       .finally(() => setLoading(false));
   }, [attemptId, filter]);
 
@@ -59,17 +61,20 @@ export function ReviewPage() {
             : it,
         ),
       );
-      showToast(q.isBookmarked ? "बुकमार्क काढला." : "प्रश्न जतन केला!", "success");
+      showToast(
+        q.isBookmarked ? t("बुकमार्क काढला.", "Bookmark removed.") : t("प्रश्न जतन केला!", "Question bookmarked!"),
+        "success",
+      );
     } catch {
-      showToast("कृती पूर्ण करता आली नाही.", "error");
+      showToast(t("कृती पूर्ण करता आली नाही.", "Action failed."), "error");
     }
   };
 
   const tabs = [
-    { key: "all", label: "सर्व" },
-    { key: "correct", label: "बरोबर" },
-    { key: "incorrect", label: "चूक" },
-    { key: "skipped", label: "वगळलेले" },
+    { key: "all", label: t("सर्व", "All") },
+    { key: "correct", label: t("बरोबर", "Correct") },
+    { key: "incorrect", label: t("चूक", "Incorrect") },
+    { key: "skipped", label: t("वगळलेले", "Skipped") },
   ];
 
   return (
@@ -80,22 +85,22 @@ export function ReviewPage() {
             to={`/student/results/${attemptId}`}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline mb-1"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> निकालाकडे परत जा
+            <ArrowLeft className="w-3.5 h-3.5" /> {t("निकालाकडे परत जा", "Back to Result")}
           </Link>
-          <h1 className="text-2xl font-bold">सर्व उत्तरांचे स्पष्टीकरण</h1>
+          <h1 className="text-2xl font-bold">{t("सर्व उत्तरांचे स्पष्टीकरण", "Answer Review & Explanations")}</h1>
         </div>
         <div className="flex flex-wrap gap-1.5">
-          {tabs.map((t) => (
+          {tabs.map((tItem) => (
             <button
-              key={t.key}
-              onClick={() => setSearchParams(t.key === "all" ? {} : { filter: t.key })}
+              key={tItem.key}
+              onClick={() => setSearchParams(tItem.key === "all" ? {} : { filter: tItem.key })}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
-                filter === t.key
+                filter === tItem.key
                   ? "bg-indigo-600 text-white"
                   : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
               }`}
             >
-              {t.label}
+              {tItem.label}
             </button>
           ))}
         </div>
@@ -105,7 +110,7 @@ export function ReviewPage() {
       {loading ? (
         <Spinner />
       ) : items.length === 0 ? (
-        <EmptyState title="या श्रेणीत कोणतेही प्रश्न नाहीत." />
+        <EmptyState title={t("या श्रेणीत कोणतेही प्रश्न नाहीत.", "No questions in this category.")} />
       ) : (
         <div className="space-y-4">
           {items.map((item) => (
@@ -121,10 +126,10 @@ export function ReviewPage() {
                     }
                   >
                     {item.isCorrect
-                      ? `बरोबर (+${item.marksAwarded})`
+                      ? `${t("बरोबर", "Correct")} (+${item.marksAwarded})`
                       : item.isSkipped
-                        ? "वगळलेले (0)"
-                        : `चूक (${item.marksAwarded})`}
+                        ? t("वगळलेले (0)", "Skipped (0)")
+                        : `${t("चूक", "Incorrect")} (${item.marksAwarded})`}
                   </Badge>
                 </div>
                 <button
@@ -173,11 +178,11 @@ export function ReviewPage() {
 
               <div className="rounded-xl bg-slate-50 dark:bg-slate-800/50 p-3.5 text-xs sm:text-sm space-y-1">
                 <p>
-                  <strong>स्पष्टीकरण:</strong> {item.explanationMr}
+                  <strong>{t("स्पष्टीकरण:", "Explanation:")}</strong> {item.explanationMr}
                 </p>
                 {item.sourceReference && (
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    संदर्भ: {item.sourceReference}
+                    {t("संदर्भ:", "Source:")} {item.sourceReference}
                   </p>
                 )}
               </div>
