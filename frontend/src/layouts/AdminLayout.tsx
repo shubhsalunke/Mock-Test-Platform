@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -18,59 +18,28 @@ import {
   X,
   Moon,
   Sun,
-  Search,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import { useToast } from "../context/ToastContext";
 
-const navSections = [
-  {
-    title: "Overview",
-    items: [
-      { to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
-      { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
-      { to: "/admin/results", label: "Results", icon: ClipboardList },
-    ],
-  },
-  {
-    title: "Content",
-    items: [
-      { to: "/admin/questions", label: "Question Bank", icon: Database },
-      { to: "/admin/import", label: "Import Questions", icon: Upload },
-      { to: "/admin/subjects", label: "Subjects", icon: BookMarked },
-      { to: "/admin/topics", label: "Topics", icon: Tags },
-    ],
-  },
-  {
-    title: "Management",
-    items: [
-      { to: "/admin/exams", label: "Mock Tests", icon: FileCheck2 },
-      { to: "/admin/students", label: "Students", icon: Users },
-    ],
-  },
-  {
-    title: "System",
-    items: [
-      { to: "/admin/settings", label: "Exam Settings", icon: Settings },
-      { to: "/admin/audit-logs", label: "Audit Logs", icon: ScrollText },
-      { to: "/admin/profile", label: "Profile", icon: UserCircle },
-    ],
-  },
+const navItems = [
+  { to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/admin/questions", label: "Question Bank", icon: Database },
+  { to: "/admin/subjects", label: "Subjects", icon: BookMarked },
+  { to: "/admin/topics", label: "Topics", icon: Tags },
+  { to: "/admin/exams", label: "Mock Tests", icon: FileCheck2 },
+  { to: "/admin/students", label: "Students", icon: Users },
+  { to: "/admin/results", label: "Results", icon: ClipboardList },
+  { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+  { to: "/admin/import", label: "Import Questions", icon: Upload },
+  { to: "/admin/settings", label: "Exam Settings", icon: Settings },
+  { to: "/admin/audit-logs", label: "Audit Logs", icon: ScrollText },
+  { to: "/admin/profile", label: "Profile", icon: UserCircle },
 ];
-
-function getInitials(name?: string): string {
-  if (!name) return "AD";
-  const parts = name.trim().split(/\s+/);
-  return parts
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? "")
-    .join("");
-}
 
 export function AdminLayout({ children }: { children: ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { showToast } = useToast();
@@ -82,66 +51,50 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     navigate("/login");
   };
 
-  const handleSearch = (e: FormEvent) => {
-    e.preventDefault();
-    const q = searchQuery.trim();
-    navigate(q ? `/admin/questions?q=${encodeURIComponent(q)}` : "/admin/questions");
-  };
-
   const sidebar = (
-    <div className="flex flex-col h-full text-slate-200">
-      {/* Brand */}
-      <div className="flex items-center gap-3 px-4 py-5 border-b border-white/10">
+    <div className="flex flex-col h-full">
+      <div className="flex items-center gap-3 px-4 py-5 border-b border-slate-200 dark:border-slate-800">
         <img
           src="/icons/logo.jpg"
-          alt="SaravKatta Logo"
-          className="w-10 h-10 rounded-full object-cover bg-white shrink-0 ring-2 ring-sky-300/40 shadow-md"
+          alt="SIES Logo"
+          className="w-10 h-10 rounded-full object-cover bg-white shrink-0 ring-1 ring-slate-200 dark:ring-slate-700"
         />
         <div className="min-w-0">
-          <p className="font-bold text-sm text-white truncate tracking-tight">
-            सरावकट्टा Admin
+          <p className="font-bold text-sm text-slate-900 dark:text-white truncate">
+            MPSC Admin Console
           </p>
-          <p className="text-[11px] text-sky-300/90 font-medium">
-            SaravKatta Console
+          <p className="text-xs text-blue-600 dark:text-blue-400 font-medium">
+            Management Portal
           </p>
         </div>
       </div>
 
-      {/* Grouped Navigation */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
-        {navSections.map((section) => (
-          <div key={section.title} className="space-y-1">
-            <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-sky-200/45">
-              {section.title}
-            </p>
-            {section.items.map(({ to, label, icon: Icon }) => (
-              <NavLink
-                key={to}
-                to={to}
-                onClick={() => setDrawerOpen(false)}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-all duration-150 ${
-                    isActive
-                      ? "bg-gradient-to-r from-sky-400/25 to-cyan-300/15 text-white border border-sky-300/30 shadow-[0_4px_14px_-6px_rgba(56,189,248,0.65)]"
-                      : "text-slate-300/85 hover:bg-white/[0.08] hover:text-white border border-transparent"
-                  }`
-                }
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{label}</span>
-              </NavLink>
-            ))}
-          </div>
+      <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-0.5">
+        {navItems.map(({ to, label, icon: Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            onClick={() => setDrawerOpen(false)}
+            className={({ isActive }) =>
+              `flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+                isActive
+                  ? "bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300"
+                  : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white"
+              }`
+            }
+          >
+            <Icon className="w-4 h-4 shrink-0" />
+            <span>{label}</span>
+          </NavLink>
         ))}
       </nav>
 
-      {/* Bottom logout */}
-      <div className="p-3 border-t border-white/10">
+      <div className="p-3 border-t border-slate-200 dark:border-slate-800">
         <button
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-rose-300 hover:bg-rose-500/15 hover:text-rose-200 transition-colors"
+          className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
         >
-          <LogOut className="w-4 h-4 shrink-0" />
+          <LogOut className="w-4 h-4" />
           <span>Logout</span>
         </button>
       </div>
@@ -149,23 +102,21 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen flex v2-canvas">
-      {/* Desktop Ocean-Teal Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 v2-sidebar sticky top-0 h-screen">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex">
+      <aside className="hidden lg:block w-64 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 sticky top-0 h-screen">
         {sidebar}
       </aside>
 
-      {/* Mobile Drawer */}
       {drawerOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs"
             onClick={() => setDrawerOpen(false)}
           />
-          <div className="relative w-72 max-w-[85vw] v2-sidebar h-full shadow-2xl">
+          <div className="relative w-72 max-w-[85vw] bg-white dark:bg-slate-900 h-full shadow-2xl">
             <button
               onClick={() => setDrawerOpen(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-lg text-white/80 hover:bg-white/10"
+              className="absolute top-4 right-4 p-1.5 rounded-lg"
               aria-label="Close menu"
             >
               <X className="w-5 h-5" />
@@ -175,53 +126,33 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden">
-        <header className="sticky top-0 z-30 h-16 v2-topbar px-4 lg:px-8 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 flex-1 min-w-0">
+        <header className="sticky top-0 z-30 h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 lg:px-8 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setDrawerOpen(true)}
-              className="lg:hidden h-9 w-9 inline-flex items-center justify-center rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-slate-900/60 text-slate-700 dark:text-slate-200"
+              className="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
-
-            <form onSubmit={handleSearch} className="hidden sm:flex items-center relative max-w-sm w-full">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search questions, subjects..."
-                className="w-full h-9 pl-9 pr-4 rounded-full bg-white/75 dark:bg-slate-900/60 border border-white/90 dark:border-white/10 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 shadow-xs focus:outline-none focus:ring-2 focus:ring-sky-500/35"
-              />
-            </form>
-          </div>
-
-          <div className="flex items-center gap-2.5 shrink-0">
-            <button
-              onClick={toggleTheme}
-              className="h-9 w-9 inline-flex items-center justify-center rounded-full border border-white/85 dark:border-white/10 bg-white/80 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40"
-              aria-label="Toggle theme"
-            >
-              {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
-
-            <div className="flex items-center gap-2.5 pl-1 pr-3 py-1 rounded-full bg-white/80 dark:bg-slate-900/70 border border-white/85 dark:border-white/10 shadow-xs">
-              <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#0b3447] to-[#0ea5e9] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-                {getInitials(user?.name)}
-              </span>
-              <div className="hidden md:block leading-tight">
-                <p className="text-xs font-semibold text-slate-900 dark:text-white truncate max-w-[130px]">
-                  {user?.name}
-                </p>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                  Admin
-                </p>
-              </div>
+            <div>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                {user?.name}
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {user?.email}
+              </p>
             </div>
           </div>
+
+          <button
+            onClick={toggleTheme}
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            aria-label="Toggle theme"
+          >
+            {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
