@@ -16,6 +16,7 @@ interface AuthContextValue {
   register: (
     name: string,
     email: string,
+    phone: string,
     password: string,
     turnstileToken: string,
   ) => Promise<string>;
@@ -67,6 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (
       name: string,
       email: string,
+      phone: string,
       password: string,
       turnstileToken: string,
     ) => {
@@ -76,7 +78,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         redirectTo: string;
       }>("/auth/register", {
         method: "POST",
-        body: { name, email, password, turnstileToken, preferred_language: "mr" },
+        body: {
+          name,
+          email,
+          phone: phone.trim() || undefined,
+          password,
+          turnstileToken,
+          preferred_language: "mr",
+        },
       });
       setCsrfToken(data.csrfToken);
       setUser(data.user);

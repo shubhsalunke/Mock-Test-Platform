@@ -6,6 +6,7 @@ export interface User {
   id: number;
   name: string;
   email: string;
+  phone?: string | null;
   role: UserRole;
   account_status: "active" | "blocked";
   preferred_language: "mr" | "en";

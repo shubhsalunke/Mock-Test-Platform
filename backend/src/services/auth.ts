@@ -119,6 +119,7 @@ export function sanitizeUser(user: AuthUser): AuthUser {
     id: user.id,
     name: user.name,
     email: user.email,
+    phone: user.phone ?? null,
     role: user.role,
     account_status: user.account_status,
     preferred_language: user.preferred_language,

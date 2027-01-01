@@ -990,7 +990,7 @@ admin.get("/students", async (c) => {
       .bind(...binds)
       .first<{ total: number }>(),
     c.env.DB.prepare(
-      `SELECT u.id, u.name, u.email, u.account_status, u.preferred_language,
+      `SELECT u.id, u.name, u.email, u.phone, u.account_status, u.preferred_language,
               u.created_at, u.updated_at,
               COUNT(r.id) AS completed_tests,
               ROUND(COALESCE(AVG(r.percentage), 0), 2) AS avg_percentage,
@@ -1022,7 +1022,7 @@ admin.get("/students/:id", async (c) => {
   if (!Number.isFinite(id)) return fail(c, 400, "INVALID_ID", "Invalid id");
 
   const studentRow = await c.env.DB.prepare(
-    `SELECT id, name, email, role, account_status, preferred_language, created_at, updated_at
+    `SELECT id, name, email, phone, role, account_status, preferred_language, created_at, updated_at
      FROM users WHERE id = ? AND role = 'student'`,
   )
     .bind(id)

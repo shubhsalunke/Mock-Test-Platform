@@ -1,9 +1,25 @@
 import { z } from "zod";
 import { DIFFICULTY_LEVELS, OPTION_KEYS, QUESTION_FORMATS } from "../config/constants";
 
+const phoneSchema = z
+  .string()
+  .trim()
+  .transform((val) => {
+    const cleaned = val.replace(/[\s\-()]/g, "");
+    return cleaned.startsWith("+91")
+      ? cleaned.slice(3)
+      : cleaned.startsWith("91") && cleaned.length === 12
+        ? cleaned.slice(2)
+        : cleaned;
+  })
+  .refine((val) => /^[6-9]\d{9}$/.test(val), {
+    message: "Enter a valid 10-digit mobile number (वैध 10-अंकी मोबाईल नंबर टाका)",
+  });
+
 export const registerSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(120),
   email: z.string().trim().toLowerCase().email("Enter a valid email address").max(254),
+  phone: phoneSchema.optional(),
   password: z
     .string()
     .min(10, "Password must be at least 10 characters")
@@ -28,6 +44,7 @@ export const changePasswordSchema = z.object({
 
 export const updateProfileSchema = z.object({
   name: z.string().trim().min(2).max(120).optional(),
+  phone: phoneSchema.nullable().optional(),
   preferred_language: z.enum(["mr", "en"]).optional(),
 });
 

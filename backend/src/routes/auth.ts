@@ -37,7 +37,7 @@ auth.post("/register", async (c) => {
     );
   }
 
-  const { name, email, password, preferred_language, turnstileToken } =
+  const { name, email, phone, password, preferred_language, turnstileToken } =
     parsed.data;
 
   await enforceRateLimit(c.env.DB, "register", c.get("ipHash"));
@@ -74,11 +74,11 @@ auth.post("/register", async (c) => {
 
   // Public registration ALWAYS assigns role = 'student' (never trusts frontend role)
   const inserted = await c.env.DB.prepare(
-    `INSERT INTO users (name, email, password_hash, password_salt, role, account_status, preferred_language)
-     VALUES (?, ?, ?, ?, 'student', 'active', ?)
-     RETURNING id, name, email, role, account_status, preferred_language, created_at, updated_at`,
+    `INSERT INTO users (name, email, phone, password_hash, password_salt, role, account_status, preferred_language)
+     VALUES (?, ?, ?, ?, ?, 'student', 'active', ?)
+     RETURNING id, name, email, phone, role, account_status, preferred_language, created_at, updated_at`,
   )
-    .bind(name, email, hash, salt, preferred_language ?? "mr")
+    .bind(name, email, phone ?? null, hash, salt, preferred_language ?? "mr")
     .first<AuthUser>();
 
   if (!inserted) {
@@ -140,7 +140,7 @@ auth.post("/login", async (c) => {
   }
 
   const userRow = await c.env.DB.prepare(
-    `SELECT id, name, email, password_hash, password_salt, role, account_status,
+    `SELECT id, name, email, phone, password_hash, password_salt, role, account_status,
             preferred_language, created_at, updated_at
      FROM users
      WHERE email = ?`,

@@ -25,6 +25,7 @@ export interface AuthUser {
   id: number;
   name: string;
   email: string;
+  phone: string | null;
   role: UserRole;
   account_status: AccountStatus;
   preferred_language: "mr" | "en";

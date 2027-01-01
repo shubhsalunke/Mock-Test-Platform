@@ -200,16 +200,18 @@ student.patch("/profile", async (c) => {
   }
 
   const nextName = parsed.data.name ?? user.name;
+  const nextPhone =
+    parsed.data.phone === undefined ? user.phone : parsed.data.phone;
   const nextLang = parsed.data.preferred_language ?? user.preferred_language;
 
   const updated = await c.env.DB.prepare(
     `UPDATE users
-     SET name = ?, preferred_language = ?,
+     SET name = ?, phone = ?, preferred_language = ?,
          updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
      WHERE id = ?
-     RETURNING id, name, email, role, account_status, preferred_language, created_at, updated_at`,
+     RETURNING id, name, email, phone, role, account_status, preferred_language, created_at, updated_at`,
   )
-    .bind(nextName, nextLang, user.id)
+    .bind(nextName, nextPhone, nextLang, user.id)
     .first<Record<string, unknown>>();
 
   return ok(c, { user: updated });

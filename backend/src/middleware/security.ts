@@ -218,7 +218,7 @@ export const requireAuth: MiddlewareHandler<{
 
   const row = await c.env.DB.prepare(
     `SELECT
-       u.id, u.name, u.email, u.role, u.account_status, u.preferred_language,
+       u.id, u.name, u.email, u.phone, u.role, u.account_status, u.preferred_language,
        u.created_at, u.updated_at, s.csrf_token
      FROM sessions s
      JOIN users u ON u.id = s.user_id
@@ -265,6 +265,7 @@ export const requireAuth: MiddlewareHandler<{
     id: row.id,
     name: row.name,
     email: row.email,
+    phone: row.phone ?? null,
     role: row.role,
     account_status: row.account_status,
     preferred_language: row.preferred_language,
