@@ -193,3 +193,118 @@ html.dark .v2-pill-light {
 .v2-fade-up {
   animation: skFadeIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/* =========================================================
+   SaravKatta Admin Panel — Exam-Office Workspace Tokens
+   Scoped to .adm-root so student pages stay untouched
+   ========================================================= */
+.adm-root {
+  --adm-bg: #f6f7f9;
+  --adm-surface: #ffffff;
+  --adm-surface-muted: #f1f3f6;
+  --adm-border: #dde1e8;
+  --adm-text: #17233c;
+  --adm-muted: #55627a;
+  --adm-primary: #2446a8;
+  --adm-primary-hover: #1d3a8f;
+  --adm-primary-soft: #eef2fb;
+  --adm-success: #1e7a4f;
+  --adm-success-soft: #e9f5ef;
+  --adm-warning: #b45309;
+  --adm-warning-soft: #fef4e6;
+  --adm-danger: #b42318;
+  --adm-danger-soft: #fdeceb;
+  font-family: "Mukta", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  background-color: var(--adm-bg);
+  color: var(--adm-text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+html.dark .adm-root {
+  --adm-bg: #0f141e;
+  --adm-surface: #171e2b;
+  --adm-surface-muted: #1e2736;
+  --adm-border: #2a3548;
+  --adm-text: #eef2f7;
+  --adm-muted: #9aa6b8;
+  --adm-primary: #7ea0f7;
+  --adm-primary-hover: #97b3fa;
+  --adm-primary-soft: #1f2b48;
+  --adm-success: #52c48c;
+  --adm-success-soft: #163024;
+  --adm-warning: #f0a44c;
+  --adm-warning-soft: #332515;
+  --adm-danger: #f27b71;
+  --adm-danger-soft: #351b1a;
+}
+
+.adm-surface {
+  background-color: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(23, 35, 60, 0.04);
+}
+
+html.dark .adm-surface {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.adm-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 6px;
+  background-color: var(--adm-primary);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 140ms ease;
+}
+
+html.dark .adm-btn-primary {
+  background-color: #2f55c4;
+  color: #ffffff;
+}
+
+.adm-btn-primary:hover {
+  background-color: var(--adm-primary-hover);
+}
+
+html.dark .adm-btn-primary:hover {
+  background-color: #3d64d6;
+}
+
+.adm-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 6px;
+  background-color: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  color: var(--adm-text);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.adm-btn-secondary:hover {
+  background-color: var(--adm-surface-muted);
+}
+
+.adm-focus:focus {
+  outline: none;
+}
+
+.adm-focus:focus-visible {
+  outline: 2px solid var(--adm-primary);
+  outline-offset: 2px;
+}
